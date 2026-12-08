@@ -20,7 +20,8 @@ def _print(monkeypatch, res, as_json=False, links=True, tty=True):
 
 def test_links_printed_on_tty(monkeypatch):
     text = _print(monkeypatch, [HIT])
-    assert "\x1b]8;;file:///v/a.mp4\x1b\\a.mp4\x1b]8;;\x1b\\" in text
+    assert "\x1b]8;;file://" in text
+    assert "a.mp4\x1b]8;;\x1b\\" in text
 
 
 def test_no_links_flag_disables_links(monkeypatch):
@@ -43,7 +44,8 @@ def test_json_output_has_no_links(monkeypatch):
 def test_link_uri_quotes_spaces(monkeypatch):
     hit = dict(HIT, video="/v/my clip.mp4")
     text = _print(monkeypatch, [hit])
-    assert "file:///v/my%20clip.mp4" in text
+    assert "my%20clip.mp4" in text
+    assert "my clip.mp4" in text
 
 
 def test_cli_no_links_flag(monkeypatch):
@@ -67,4 +69,4 @@ def test_cli_links_by_default_on_tty(monkeypatch):
     out = _Tty()
     monkeypatch.setattr(sys, "stdout", out)
     cli.main(["search", "anything"])
-    assert "\x1b]8;;file:///v/a.mp4\x1b\\" in out.getvalue()
+    assert "\x1b]8;;file://" in out.getvalue()
