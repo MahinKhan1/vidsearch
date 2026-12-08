@@ -150,6 +150,7 @@ def main(argv=None):
     i.add_argument("--ocr", action="store_true", help="also index on-screen text with EasyOCR (needs vidsearch[ocr])")
     i.add_argument("--ocr-langs", default="en", help="comma-separated EasyOCR languages, e.g. en,bn")
     i.add_argument("--ocr-every", type=float, default=2.0, help="seconds between OCR'd frames")
+    i.add_argument("--cache-dir", help="where model downloads are stored (default: VIDSEARCH_CACHE or library cache)")
 
     s = sub.add_parser("search", help="Search an existing index")
     s.add_argument("query", nargs="?")
@@ -170,6 +171,7 @@ def main(argv=None):
     s.add_argument("--to", dest="t_to", type=_parse_time, metavar="TIME",
                    help="only show hits at/before TIME, e.g. 300 or 5:00")
     s.add_argument("--export", metavar="DIR", help="cut a +/-3s clip around each hit into DIR (needs ffmpeg)")
+    s.add_argument("--cache-dir", help="where model downloads are stored (default: VIDSEARCH_CACHE or library cache)")
 
     n = sub.add_parser("info", help="Show what an existing index contains")
     n.add_argument("--db", default=".vidsearch")
@@ -177,6 +179,8 @@ def main(argv=None):
     sub.add_parser("doctor", help="Check your setup: Python, torch, CUDA/MPS, ffmpeg, extras, model cache")
 
     a = p.parse_args(argv)
+    if getattr(a, "cache_dir", None):
+        os.environ["VIDSEARCH_CACHE"] = a.cache_dir
     if a.cmd == "index":
         kw = {k: v for k, v in {"model": a.model, "pretrained": a.pretrained, "device": a.device}.items() if v}
         tkw = {k: v for k, v in {"model": a.whisper_model, "language": a.language}.items() if v}
