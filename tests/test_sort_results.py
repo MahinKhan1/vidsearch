@@ -1,4 +1,3 @@
-"""Tests for --sort score|time (issue #93)."""
 import numpy as np
 import pytest
 
@@ -17,11 +16,6 @@ class _StubEncoder:
 
 
 def _vs() -> VidSearch:
-    """One video, frames 4s apart with distinct scores: t=0 scores 0.3, t=4 scores 1.0, t=8 scores 0.6.
-
-    Score order is therefore [4, 8, 0] while time order is [0, 4, 8], so the two
-    sorts are distinguishable. The default 3s window cannot merge hits 4s apart.
-    """
     vs = VidSearch.__new__(VidSearch)
     vs.encoder = _StubEncoder()
     vs.index = NumpyIndex()
@@ -49,7 +43,6 @@ def test_sort_time_is_chronological():
 
 
 def test_sort_time_keeps_top_k_by_score():
-    """--sort time reorders the top-k hits; it does not replace them with the earliest hits."""
     res = _vs().search("anything", k=2, mode="visual", sort="time")
     assert [r["t"] for r in res] == [4.0, 8.0]
 
