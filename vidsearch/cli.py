@@ -9,7 +9,7 @@ os.environ.setdefault("HF_HUB_VERBOSITY", "error")
 
 from . import doctor
 from .core import VidSearch, fmt_ts
-from .export import ensure_ffmpeg, export_clips
+from .export import ensure_ffmpeg, export_clips, write_csv, write_srt
 from .report import write_html_report
 
 
@@ -136,6 +136,15 @@ def _show_info(db: str):
         print(f"  {os.path.basename(v):<40} {s['frames']:>6} frames  {fmt_ts(s['t_min'])}-{fmt_ts(s['t_max'])}")
 
 
+def _write_outputs(res, args):
+    """Write --csv/--srt result files when set (messages go to stderr so --json stays clean)."""
+    for name, writer in (("csv", write_csv), ("srt", write_srt)):
+        path = getattr(args, name, None)
+        if path:
+            writer(res, path)
+            print(f"saved {path}", file=sys.stderr)
+
+
 def main(argv=None):
     _use_utf8_output()
     p = argparse.ArgumentParser(prog="vidsearch", description="Search inside videos with natural language.")
@@ -181,6 +190,8 @@ def main(argv=None):
     s.add_argument("--export", metavar="DIR", help="cut a +/-3s clip around each hit into DIR (needs ffmpeg)")
     s.add_argument("--no-links", action="store_true",
                    help="do not print clickable file links in terminal output")
+    s.add_argument("--csv", metavar="PATH", help="also write the results as CSV to this path")
+    s.add_argument("--srt", metavar="PATH", help="also write the results as SRT chapter entries to this path")
 
     n = sub.add_parser("info", help="Show what an existing index contains")
     n.add_argument("--db", default=".vidsearch")
@@ -232,6 +243,7 @@ def main(argv=None):
                                   sort=a.sort)
             _print_results(res, a.json, links=not a.no_links)
             _export(res, a.export)
+            _write_outputs(res, a)
             if a.html:
                 write_html_report(res, a.html, query=os.path.basename(a.image))
                 if not a.json:
@@ -243,6 +255,7 @@ def main(argv=None):
                             sort=a.sort)
             _print_results(res, a.json, links=not a.no_links)
             _export(res, a.export)
+            _write_outputs(res, a)
             if a.html:
                 write_html_report(res, a.html, query=q)
                 if not a.json:
